@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Inteligencia Artificial para Jóvenes Emprendedores | Universidad Libre · Cúcuta</title>
+<meta name="description" content="Presentación interactiva del curso: construye un ecosistema donde la IA es tu ventaja competitiva.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#050d1f; --navy2:#0a1730; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.07);
+  --border:rgba(0,212,255,.18); --border2:rgba(255,255,255,.10);
+  --cyan:#00d4ff; --purple:#7b2fff; --orange:#ff8c00; --gold:#ffcb5e;
+  --white:#ffffff; --muted:#9fb3c8; --muted2:#6b7f96;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --display:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--navy); color:var(--white); font-family:var(--body);
+  overflow:hidden; position:fixed; inset:0; -webkit-font-smoothing:antialiased;
+}
+#bg{position:fixed;inset:0;z-index:0;display:block}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;z-index:0;pointer-events:none;will-change:transform}
+.orb.a{width:46vw;height:46vw;background:radial-gradient(circle,#0b6e8f,transparent 70%);top:-12vw;right:-8vw;animation:drift1 26s var(--ease) infinite alternate}
+.orb.b{width:40vw;height:40vw;background:radial-gradient(circle,#4a1e9e,transparent 70%);bottom:-14vw;left:-10vw;animation:drift2 30s var(--ease) infinite alternate}
+@keyframes drift1{to{transform:translate(-6vw,8vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(7vw,-6vh) scale(1.12)}}
+
+/* progress */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:40;
+  background:linear-gradient(90deg,var(--cyan),var(--purple));box-shadow:0 0 12px var(--cyan);transition:width .5s var(--ease)}
+
+/* brand corner */
+.brand{position:fixed;top:18px;left:24px;z-index:30;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.5px;color:var(--muted);pointer-events:none}
+.brand b{color:var(--white)}
+.brand .dot{color:var(--cyan)}
+
+/* slides */
+.deck{position:relative;z-index:10;height:100%;width:100%}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(28px,6vw,110px);opacity:0;visibility:hidden;
+  transform:translateY(28px) scale(.992);transition:opacity .6s var(--ease),transform .6s var(--ease),visibility .6s;
+  pointer-events:none}
+.slide.active{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.slide.prev{transform:translateY(-24px) scale(.992)}
+.wrap{width:100%;max-width:1180px;margin:0 auto}
+
+/* reveal children */
+.slide.active .rv{animation:rise .65s var(--ease) both}
+.slide.active .rv:nth-child(1){animation-delay:.05s}
+.slide.active .rv:nth-child(2){animation-delay:.12s}
+.slide.active .rv:nth-child(3){animation-delay:.19s}
+.slide.active .rv:nth-child(4){animation-delay:.26s}
+.slide.active .rv:nth-child(5){animation-delay:.33s}
+.slide.active .rv:nth-child(6){animation-delay:.40s}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+/* typography */
+.kicker{font-family:var(--display);font-weight:600;font-size:clamp(11px,1.1vw,14px);letter-spacing:.32em;text-transform:uppercase;color:var(--cyan);margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.kicker::before{content:"";width:26px;height:2px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.kicker.gold{color:var(--gold)} .kicker.gold::before{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.kicker.orange{color:var(--orange)} .kicker.orange::before{background:var(--orange);box-shadow:0 0 10px var(--orange)}
+h1.title{font-family:var(--display);font-weight:700;line-height:1.04;font-size:clamp(30px,5vw,62px);letter-spacing:-.02em}
+h2.title{font-family:var(--display);font-weight:700;line-height:1.06;font-size:clamp(26px,4vw,46px);letter-spacing:-.015em}
+.grad{background:linear-gradient(110deg,var(--cyan),var(--purple) 70%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lead{font-size:clamp(15px,1.5vw,19px);color:var(--muted);max-width:60ch;line-height:1.55;margin-top:18px}
+.em{color:var(--white);font-weight:600}
+
+/* grids & cards */
+.cards{display:grid;gap:18px;margin-top:34px}
+.c3{grid-template-columns:repeat(3,1fr)} .c2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--panel);border:1px solid var(--border2);border-radius:18px;padding:22px 22px 20px;position:relative;overflow:hidden;transition:transform .4s var(--ease),border-color .4s,box-shadow .4s}
+.card .bar{position:absolute;top:0;left:0;width:100%;height:3px;background:var(--cyan)}
+.card h3{font-family:var(--display);font-weight:600;font-size:clamp(16px,1.7vw,20px);margin-bottom:8px}
+.card p{font-size:clamp(12.5px,1.25vw,14.5px);color:var(--muted);line-height:1.5}
+.card .num{font-family:var(--display);font-weight:700;font-size:30px;line-height:1;color:var(--navy);width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.card.hl:hover{transform:translateY(-6px);border-color:var(--border);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px var(--border)}
+
+/* AI team interactive */
+.team{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+.ai{background:var(--panel);border:1px solid var(--border2);border-radius:16px;padding:18px 18px 16px;cursor:default;position:relative;transition:transform .4s var(--ease),border-color .4s,box-shadow .4s,background .4s}
+.ai .role{font-family:var(--display);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin-bottom:6px}
+.ai .tool{font-family:var(--display);font-weight:700;font-size:clamp(16px,1.7vw,20px);color:var(--white);margin-bottom:7px}
+.ai p{font-size:12.5px;color:var(--muted);line-height:1.45}
+.ai:hover{transform:translateY(-6px) scale(1.012);box-shadow:0 18px 46px rgba(0,0,0,.5)}
+
+/* objectives list */
+.objs{margin-top:26px;display:flex;flex-direction:column;gap:2px}
+.obj{display:grid;grid-template-columns:58px 1fr;gap:18px;align-items:center;padding:15px 0;border-bottom:1px solid var(--border2)}
+.obj:last-child{border-bottom:0}
+.obj .n{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:19px;color:var(--navy)}
+.obj b{font-family:var(--display);font-weight:600;font-size:clamp(15px,1.6vw,18px)}
+.obj span{color:var(--muted);font-size:clamp(12.5px,1.3vw,14.5px);display:block;margin-top:3px}
+
+/* agenda */
+.agenda{margin-top:26px;display:flex;flex-direction:column;gap:11px}
+.row{display:grid;grid-template-columns:150px 1fr auto;gap:18px;align-items:center}
+.row .time{font-family:var(--display);font-weight:600;font-size:13px;color:var(--navy);padding:8px 0;border-radius:9px;text-align:center}
+.row .blk{font-family:var(--display);font-weight:600;font-size:clamp(14px,1.5vw,17px)}
+.row .tool{color:var(--muted);font-size:13px;font-style:italic;text-align:right;white-space:nowrap}
+
+/* prompt box */
+.prompt{background:rgba(2,8,20,.6);border:1px solid var(--border2);border-radius:14px;margin-top:16px;overflow:hidden}
+.prompt-head{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:rgba(255,255,255,.04);border-bottom:1px solid var(--border2)}
+.prompt-label{font-family:var(--display);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--cyan)}
+.copy{font-family:var(--body);font-size:11.5px;font-weight:600;color:var(--white);background:rgba(0,212,255,.14);border:1px solid var(--border);border-radius:50px;padding:5px 14px;cursor:pointer;transition:transform .2s,background .2s}
+.copy:hover{background:rgba(0,212,255,.26)} .copy:active{transform:scale(.95)}
+.copy.done{background:rgba(46,160,90,.25);border-color:rgba(46,160,90,.6);color:#aef0c4}
+.prompt code{display:block;padding:14px;font-family:'Courier New',monospace;font-size:clamp(12.5px,1.3vw,14.5px);color:#dbe7f5;line-height:1.55;white-space:pre-wrap}
+
+/* two panel */
+.split{display:grid;grid-template-columns:.85fr 1.15fr;gap:22px;margin-top:30px;align-items:start}
+.panel{background:linear-gradient(160deg,var(--navy2),rgba(10,23,48,.4));border:1px solid var(--border);border-radius:18px;padding:24px;position:relative;overflow:hidden}
+.panel .bar{position:absolute;top:0;left:0;width:100%;height:3px;background:var(--cyan)}
+.panel .lbl{font-family:var(--display);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);font-weight:600}
+.panel h3{font-family:var(--display);font-weight:700;font-size:clamp(20px,2.2vw,28px);margin:8px 0 12px}
+.panel p{color:var(--muted);font-size:clamp(13px,1.35vw,15px);line-height:1.55}
+.deliver{margin-top:18px;background:rgba(255,140,0,.10);border:1px solid rgba(255,140,0,.32);border-radius:12px;padding:12px 14px}
+.deliver .dl{font-family:var(--display);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;display:block;margin-bottom:3px}
+.deliver b{font-size:14px}
+
+/* formula */
+.formula{margin-top:28px;background:linear-gradient(120deg,var(--navy2),rgba(123,47,255,.12));border:1px solid var(--border);border-radius:16px;padding:22px;text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(18px,2.4vw,30px);letter-spacing:.01em}
+.formula .plus{color:var(--muted2);margin:0 .35em}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.cmp .box{border-radius:16px;overflow:hidden;border:1px solid var(--border2);background:var(--panel)}
+.cmp .bh{padding:11px 16px;font-family:var(--display);font-weight:600;font-size:14px;color:#fff}
+.cmp .bad .bh{background:linear-gradient(90deg,#a13226,#c0392b)}
+.cmp .good .bh{background:linear-gradient(90deg,#1f6b46,#2e8b57)}
+.cmp code{display:block;padding:16px;font-family:'Courier New',monospace;font-size:clamp(12px,1.25vw,14px);color:#dbe7f5;line-height:1.5;white-space:pre-wrap}
+.cmp .note{padding:0 16px 14px;color:var(--muted);font-size:12.5px}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.chip{font-family:var(--display);font-weight:600;font-size:clamp(13px,1.4vw,16px);padding:13px 20px;border-radius:50px;border:1px solid var(--border);background:rgba(0,212,255,.07)}
+
+/* hero / dividers */
+.hero h1{font-size:clamp(34px,6.4vw,82px)}
+.hero .sup{font-family:var(--display);font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);font-size:clamp(12px,1.4vw,17px);margin-bottom:20px}
+.rule{width:90px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--cyan),var(--purple));margin:26px 0;box-shadow:0 0 18px rgba(0,212,255,.4)}
+.metaRow{display:flex;gap:30px;flex-wrap:wrap;margin-top:30px}
+.metaRow .mi{font-size:14px;color:var(--muted)} .metaRow .mi b{display:block;color:var(--white);font-family:var(--display);font-size:17px;margin-top:2px}
+.big-quote{font-family:var(--display);font-weight:700;line-height:1.08;font-size:clamp(30px,5.4vw,64px);letter-spacing:-.02em}
+
+/* controls */
+.controls{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;
+  background:rgba(5,13,31,.72);backdrop-filter:blur(14px);border:1px solid var(--border2);border-radius:50px;padding:8px 10px}
+.controls button{width:38px;height:38px;border-radius:50%;border:1px solid var(--border2);background:rgba(255,255,255,.05);color:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:transform .2s,background .2s,border-color .2s}
+.controls button:hover{background:rgba(0,212,255,.18);border-color:var(--border)} .controls button:active{transform:scale(.92)}
+.counter{font-family:var(--display);font-weight:600;font-size:13px;color:var(--muted);min-width:64px;text-align:center;letter-spacing:.04em}
+.counter b{color:#fff}
+.hint{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:35;font-size:12.5px;color:var(--muted);opacity:1;transition:opacity .6s;pointer-events:none;text-align:center;width:90%}
+.hint.hide{opacity:0}
+
+/* index overlay */
+#index{position:fixed;inset:0;z-index:50;background:rgba(4,10,24,.93);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .4s var(--ease),visibility .4s;padding:clamp(40px,7vw,90px);overflow:auto}
+#index.open{opacity:1;visibility:visible}
+#index h4{font-family:var(--display);font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-size:13px;margin-bottom:24px}
+.idxGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.idxItem{text-align:left;background:var(--panel);border:1px solid var(--border2);border-radius:12px;padding:14px 16px;cursor:pointer;color:#fff;transition:transform .25s var(--ease),border-color .25s,background .25s;font-family:var(--body)}
+.idxItem:hover{transform:translateY(-3px);border-color:var(--border);background:var(--panel2)}
+.idxItem .ix{font-family:var(--display);font-weight:700;color:var(--cyan);font-size:13px}
+.idxItem .it{font-family:var(--display);font-weight:600;font-size:14.5px;margin-top:4px}
+#idxClose{position:fixed;top:24px;right:28px;z-index:51;width:44px;height:44px;border-radius:50%;border:1px solid var(--border2);background:rgba(255,255,255,.06);color:#fff;font-size:20px;cursor:pointer}
+
+.tag{display:inline-block;font-family:var(--display);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding:5px 12px;border-radius:50px;border:1px solid var(--border);color:var(--cyan);margin-bottom:14px}
+
+@media(max-width:820px){
+  .c3,.c2,.team,.cmp,.split{grid-template-columns:1fr}
+  .row{grid-template-columns:96px 1fr;gap:10px}.row .tool{display:none}
+  .obj{grid-template-columns:44px 1fr;gap:12px}
+  .slide{padding:74px 22px 90px;justify-content:flex-start;overflow-y:auto}
+  .hint{display:none}
+  .metaRow{gap:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001s!important;transition-duration:.15s!important}
+  .orb{animation:none}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="orb a"></div><div class="orb b"></div>
+<div id="progress"></div>
+<div class="brand"><b>ICONE</b> ialabs <span class="dot">·</span> Universidad Libre Cúcuta</div>
+
+<div class="deck" id="deck">
+
+<!-- 1 HERO -->
+<section class="slide hero" data-title="Portada">
+  <div class="wrap">
+    <div class="sup rv">Inteligencia Artificial</div>
+    <h1 class="title rv">para Jóvenes <span class="grad">Emprendedores</span></h1>
+    <div class="rule rv"></div>
+    <p class="lead rv" style="font-size:clamp(16px,1.8vw,22px);color:#cfe0f0">Construye un ecosistema donde la IA se convierte en tu <span class="em">ventaja competitiva</span>.</p>
+    <div class="metaRow rv">
+      <div class="mi">Programa<b>8 horas · 2 sesiones</b></div>
+      <div class="mi">Modalidad<b>Microsoft Teams · en vivo</b></div>
+      <div class="mi">Docente<b>Jorge Hugo Pérez</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 PROPÓSITO + PILARES -->
+<section class="slide" data-title="Propósito y 3 pilares">
+  <div class="wrap">
+    <div class="kicker rv">El propósito del curso</div>
+    <h2 class="title rv">No vienes a aprender una herramienta.<br>Vienes a montar un <span class="grad">sistema</span>.</h2>
+    <p class="lead rv">La IA deja de ser un juguete y se convierte en lo que te hace más rápido, más barato y más profesional que tu competencia.</p>
+    <div class="cards c3">
+      <div class="card hl rv"><span class="bar" style="background:var(--cyan)"></span><div class="num" style="background:var(--cyan)">1</div><h3>Construir el ecosistema</h3><p>Sales con tu propio equipo de IA montado y funcionando, no con apuntes.</p></div>
+      <div class="card hl rv"><span class="bar" style="background:var(--purple)"></span><div class="num" style="background:var(--purple);color:#fff">2</div><h3>Conocer las herramientas</h3><p>Qué hace cada IA, hasta dónde llega y para qué tarea conviene cada una.</p></div>
+      <div class="card hl rv"><span class="bar" style="background:var(--orange)"></span><div class="num" style="background:var(--orange)">3</div><h3>Conectar con tu negocio</h3><p>Bajas todo a TU idea real y sales con un plan claro de qué hacer el lunes.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 GRAN IDEA -->
+<section class="slide" data-title="La gran idea">
+  <div class="wrap">
+    <div class="kicker rv">La gran idea</div>
+    <div class="big-quote rv">No enseñamos <span style="color:var(--gold);font-style:italic">una</span> IA.<br>Enseñamos a dirigir un <span class="grad">equipo</span> de IAs.</div>
+    <p class="lead rv" style="margin-top:28px;font-size:clamp(15px,1.7vw,20px)">Cada herramienta es un “empleado” con su especialidad. El emprendedor aprende a ser el <span class="em">director de orquesta</span>, y esa es la habilidad que de verdad se lleva.</p>
+  </div>
+</section>
+
+<!-- 4 EQUIPO DE IA -->
+<section class="slide" data-title="Tu equipo de IA">
+  <div class="wrap">
+    <div class="kicker rv">El ecosistema · pasa el cursor</div>
+    <h2 class="title rv">Tu equipo de IA: quién hace qué</h2>
+    <div class="team">
+      <div class="ai rv" style="border-color:rgba(0,212,255,.3)"><div class="role" style="color:var(--cyan)">Investigador</div><div class="tool">Perplexity + Comet</div><p>Mercado, competencia y tendencias con fuentes. Comet navega y actúa por ti.</p></div>
+      <div class="ai rv" style="border-color:rgba(123,47,255,.3)"><div class="role" style="color:#b18cff">Estratega · mano derecha</div><div class="tool">Claude</div><p>Piensa el negocio y ENTREGA: Word, Excel, PowerPoint y diseños listos.</p></div>
+      <div class="ai rv" style="border-color:rgba(255,203,94,.3)"><div class="role" style="color:var(--gold)">Ecosistema de trabajo</div><div class="tool">Google + Gemini</div><p>Docs, Sheets, Gmail, AI Studio, NotebookLM y Antigravity.</p></div>
+      <div class="ai rv" style="border-color:rgba(46,160,90,.35)"><div class="role" style="color:#5fd99a">Especialista de entrega</div><div class="tool">GLM-4.7</div><p>Piezas completas (páginas, documentos, código) de forma económica.</p></div>
+      <div class="ai rv" style="border-color:rgba(255,140,0,.3)"><div class="role" style="color:var(--orange)">Voz fresca · tiempo real</div><div class="tool">Grok</div><p>Segunda opinión, tono desenfadado e info en tiempo real.</p></div>
+      <div class="ai rv" style="border-color:rgba(0,212,255,.3)"><div class="role" style="color:var(--cyan)">Diseñador de imágenes</div><div class="tool">ChatGPT</div><p>Logos, mockups y branding visual en minutos.</p></div>
+    </div>
+    <p class="lead rv" style="margin-top:22px;text-align:center;max-width:none;color:#bcd2e6"><span class="em">Ninguna IA gana sola.</span> La magia está en combinarlas: investigar → estrategia → ejecutar → pulir → imágenes.</p>
+  </div>
+</section>
+
+<!-- 5 OBJETIVOS -->
+<section class="slide" data-title="Objetivos">
+  <div class="wrap">
+    <div class="kicker rv">Al finalizar el curso</div>
+    <h2 class="title rv">Lo que serás capaz de hacer</h2>
+    <div class="objs rv">
+      <div class="obj"><div class="n" style="background:var(--cyan)">1</div><div><b>Montar tu ecosistema de IA</b><span>Y entender por qué es una ventaja competitiva real frente a tu competencia.</span></div></div>
+      <div class="obj"><div class="n" style="background:var(--purple);color:#fff">2</div><div><b>Elegir la herramienta correcta</b><span>Conocer Google, Claude, Perplexity/Comet, GLM, Grok y ChatGPT y su alcance.</span></div></div>
+      <div class="obj"><div class="n" style="background:var(--cyan)">3</div><div><b>Conectar la IA con tu negocio</b><span>Investigar mercado, modelar, crear marca y vender, todo sobre TU idea real.</span></div></div>
+      <div class="obj"><div class="n" style="background:var(--purple);color:#fff">4</div><div><b>Producir entregables terminados</b><span>Informe, Canvas, marca, calendario y pitch listos durante el curso.</span></div></div>
+      <div class="obj"><div class="n" style="background:var(--orange)">5</div><div><b>Salir con un plan de 30 días</b><span>Un Mapa de ruta IA para seguir solo y hacer crecer el ecosistema.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 SESIÓN 1 DIVIDER -->
+<section class="slide hero" data-title="Sesión 1" data-section="1">
+  <div class="wrap">
+    <div class="sup rv" style="color:var(--gold)">Sesión 1 · Viernes 2:00 – 6:00 p.m.</div>
+    <h1 class="title rv">Investigar, idear y<br><span class="grad">modelar</span> el negocio</h1>
+    <div class="rule rv"></div>
+    <p class="lead rv">Sales con una investigación de mercado real y tu modelo de negocio en un archivo descargable.</p>
+  </div>
+</section>
+
+<!-- 7 AGENDA 1 -->
+<section class="slide" data-title="Agenda · Sesión 1">
+  <div class="wrap">
+    <div class="kicker rv">Sesión 1 · Agenda</div>
+    <h2 class="title rv">Cómo se mueve la tarde</h2>
+    <div class="agenda rv">
+      <div class="row"><div class="time" style="background:var(--cyan)">2:00–2:30</div><div class="blk">Apertura + dinámica “IA o Humano”</div><div class="tool">Todas</div></div>
+      <div class="row"><div class="time" style="background:var(--purple);color:#fff">2:30–3:10</div><div class="blk">Tu equipo de IA: quién hace qué</div><div class="tool">Mapa del ecosistema</div></div>
+      <div class="row"><div class="time" style="background:var(--cyan)">3:10–3:55</div><div class="blk">Investigación con superpoderes</div><div class="tool">Perplexity + Comet</div></div>
+      <div class="row"><div class="time" style="background:var(--muted2)">3:55–4:05</div><div class="blk">Pausa activa</div><div class="tool">—</div></div>
+      <div class="row"><div class="time" style="background:var(--purple);color:#fff">4:05–4:50</div><div class="blk">Prompting estratégico + cofundador</div><div class="tool">Claude / Gemini</div></div>
+      <div class="row"><div class="time" style="background:var(--cyan)">4:50–5:40</div><div class="blk">Modelo de negocio terminado en vivo</div><div class="tool">Claude + NotebookLM</div></div>
+      <div class="row"><div class="time" style="background:var(--orange)">5:40–6:00</div><div class="blk">Cierre + reto para el sábado</div><div class="tool">Dinámica</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 DINÁMICA IA O HUMANO -->
+<section class="slide" data-title="Dinámica: IA o Humano">
+  <div class="wrap">
+    <div class="kicker gold rv">Dinámica de arranque · 20 min</div>
+    <h2 class="title rv">“IA o Humano”</h2>
+    <p class="lead rv">Mostramos 5 piezas. El grupo vota en el chat: ¿la hizo una IA o una persona? Cada acierto o error abre la conversación de qué IA del equipo pudo crearla.</p>
+    <div class="chips rv">
+      <span class="chip">1 · Texto</span><span class="chip">2 · Imagen</span><span class="chip">3 · Eslogan</span><span class="chip">4 · Voz</span><span class="chip">5 · Logo</span>
+    </div>
+    <div class="panel rv" style="margin-top:26px"><span class="bar" style="background:var(--gold)"></span><span class="lbl" style="color:var(--gold)">El mensaje</span><p style="color:#dbe7f5;font-size:clamp(15px,1.7vw,19px);margin-top:8px;font-style:italic">“Ya no se distingue. La pregunta dejó de ser ¿la IA puede hacerlo? y pasó a ser ¿yo sé pedírselo? Eso es lo que vamos a entrenar.”</p></div>
+  </div>
+</section>
+
+<!-- 9 DEMO 1 -->
+<section class="slide" data-title="Demo 1 · 3 IAs">
+  <div class="wrap">
+    <div class="kicker rv">Demo 1 · 40 min</div>
+    <h2 class="title rv">Una pregunta, tres IAs</h2>
+    <div class="split">
+      <div class="panel rv"><span class="bar"></span><span class="lbl">En pantalla</span><h3>Misma pregunta</h3><p>Lanzamos la misma pregunta a tres IAs en vivo para ver sus “personalidades”. No es cuál es mejor, sino cuál para qué tarea.</p><div class="deliver"><span class="dl">Entregable</span><b>Criterio para elegir la IA correcta</b></div></div>
+      <div class="rv">
+        <div class="card" style="margin-bottom:14px"><span class="bar" style="background:var(--cyan)"></span><h3>Perplexity → el investigador</h3><p>Responde con fuentes y enlaces. Confía, pero verifica.</p></div>
+        <div class="card" style="margin-bottom:14px"><span class="bar" style="background:var(--purple)"></span><h3>Claude → el estratega que ejecuta</h3><p>Razona, estructura y te devuelve un documento listo para usar.</p></div>
+        <div class="card"><span class="bar" style="background:var(--orange)"></span><h3>Grok → la voz actual</h3><p>Responde fresco y con datos en tiempo real.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 DEMO 2 -->
+<section class="slide" data-title="Demo 2 · Perplexity + Comet">
+  <div class="wrap">
+    <div class="kicker rv">Demo 2 + Taller 1 · 45 min</div>
+    <h2 class="title rv">Investigación con <span class="grad">superpoderes</span></h2>
+    <p class="lead rv">Perplexity investiga con fuentes. Comet (el navegador IA) abre las páginas, las resume y arma el brief solo. El “wow” del día.</p>
+    <div class="prompt rv"><div class="prompt-head"><span class="prompt-label">Prompt · Perplexity</span><button class="copy">Copiar</button></div><code>Investiga el mercado de [tu negocio] en Cúcuta: tamaño, competidores, precios y tendencia 2026, con fuentes.</code></div>
+    <div class="prompt rv"><div class="prompt-head"><span class="prompt-label">Prompt · Comet</span><button class="copy">Copiar</button></div><code>Abre estas 3 páginas, compáralas en una tabla (precio, propuesta, debilidad) y dime qué oportunidad nadie cubre.</code></div>
+  </div>
+</section>
+
+<!-- 11 PROMPTING FÓRMULA -->
+<section class="slide" data-title="Prompting estratégico">
+  <div class="wrap">
+    <div class="kicker rv">Demo 3 · 45 min</div>
+    <h2 class="title rv">Prompting estratégico: la fórmula</h2>
+    <div class="formula rv"><span style="color:var(--cyan)">Rol</span><span class="plus">+</span>Contexto<span class="plus">+</span><span style="color:var(--gold)">Tarea</span><span class="plus">+</span>Formato<span class="plus">+</span><span style="color:var(--purple);background:none;-webkit-text-fill-color:#b18cff">Restricciones</span></div>
+    <div class="cmp rv">
+      <div class="box bad"><div class="bh">✖ Prompt débil</div><code>“Dame ideas de negocio.”</code><div class="note">Resultado: genérico, inservible.</div></div>
+      <div class="box good"><div class="bh">✔ Prompt estratégico</div><code>“Actúa como consultor en Cúcuta. Tengo $2.000.000, 4 h/día y sé de [habilidad]. Dame 5 ideas validables en 30 días, con primer cliente y riesgo principal. Tabla.”</code></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 TALLER MODELO -->
+<section class="slide" data-title="Taller · Modelo de negocio">
+  <div class="wrap">
+    <div class="kicker gold rv">Taller 2 · 50 min</div>
+    <h2 class="title rv">Modelo de negocio terminado en vivo</h2>
+    <p class="lead rv">Aquí brilla Claude: describes tu idea y te devuelve tu lienzo de negocio en archivo. No te responde en el chat, te <span class="em">entrega</span> el documento.</p>
+    <div class="prompt rv"><div class="prompt-head"><span class="prompt-label">Prompt · Claude</span><button class="copy">Copiar</button></div><code>Crea mi Business Model Canvas completo (9 bloques) para [negocio] y entrégalo como Word descargable, con un modelo de ingresos al final.</code></div>
+    <div class="prompt rv"><div class="prompt-head"><span class="prompt-label">Prompt · NotebookLM</span><button class="copy">Copiar</button></div><code>(Tras subir tu informe) Según este documento, ¿cuál es el competidor más débil y qué precio debo poner?</code></div>
+    <div class="deliver rv" style="margin-top:18px"><span class="dl">Entregable</span><b>Business Model Canvas + modelo de ingresos, en archivo</b></div>
+  </div>
+</section>
+
+<!-- 13 RETO -->
+<section class="slide hero" data-title="Reto para el sábado">
+  <div class="wrap">
+    <div class="sup rv" style="color:var(--gold)">Reto para el sábado</div>
+    <h1 class="title rv">Trae tu idea con nombre<br>y una <span class="grad">frase de venta</span>.</h1>
+    <div class="rule rv"></div>
+    <p class="lead rv">Mañana le construimos marca, contenido y la lanzamos. Vengan listos para ver su negocio cobrar vida.</p>
+  </div>
+</section>
+
+<!-- 14 SESIÓN 2 DIVIDER -->
+<section class="slide hero" data-title="Sesión 2" data-section="2">
+  <div class="wrap">
+    <div class="sup rv" style="color:var(--gold)">Sesión 2 · Sábado 8:00 a.m. – 12:00 m.</div>
+    <h1 class="title rv">Construir, automatizar<br>y <span class="grad">lanzar</span></h1>
+    <div class="rule rv"></div>
+    <p class="lead rv">Sales con marca, calendario de contenido, kit de ventas, un pitch y tu Mapa de ruta IA de 30 días.</p>
+  </div>
+</section>
+
+<!-- 15 AGENDA 2 -->
+<section class="slide" data-title="Agenda · Sesión 2">
+  <div class="wrap">
+    <div class="kicker rv">Sesión 2 · Agenda</div>
+    <h2 class="title rv">Cómo se mueve la mañana</h2>
+    <div class="agenda rv">
+      <div class="row"><div class="time" style="background:var(--cyan)">8:00–8:20</div><div class="blk">Repaso + “Pitch en 1 línea”</div><div class="tool">Claude / Grok</div></div>
+      <div class="row"><div class="time" style="background:var(--purple);color:#fff">8:20–9:05</div><div class="blk">Marca e identidad visual</div><div class="tool">ChatGPT + Claude</div></div>
+      <div class="row"><div class="time" style="background:var(--cyan)">9:05–9:55</div><div class="blk">Un mes de contenido + presentación</div><div class="tool">Gemini + Claude</div></div>
+      <div class="row"><div class="time" style="background:var(--muted2)">9:55–10:05</div><div class="blk">Pausa activa</div><div class="tool">—</div></div>
+      <div class="row"><div class="time" style="background:var(--purple);color:#fff">10:05–10:55</div><div class="blk">Automatiza y vende sin código</div><div class="tool">AI Studio / GLM</div></div>
+      <div class="row"><div class="time" style="background:var(--cyan)">10:55–11:30</div><div class="blk">Construye tu pitch con IA</div><div class="tool">Claude / Gemini</div></div>
+      <div class="row"><div class="time" style="background:var(--orange)">11:30–12:00</div><div class="blk">Demo Day + cierre</div><div class="tool">Dinámica</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 DINÁMICA PITCH -->
+<section class="slide" data-title="Dinámica: Pitch en 1 línea">
+  <div class="wrap">
+    <div class="kicker gold rv">Dinámica de apertura · 20 min</div>
+    <h2 class="title rv">“Pitch en 1 línea”</h2>
+    <p class="lead rv">Cada uno escribe su negocio en una frase en el chat. Claude y Grok puntúan y mejoran 4–5 en vivo. Una victoria rápida que energiza el día.</p>
+    <div class="prompt rv"><div class="prompt-head"><span class="prompt-label">Prompt · Claude / Grok</span><button class="copy">Copiar</button></div><code>Mejora esta frase de venta para que sea clara, memorable y despierte deseo de comprar: “[frase]”. Dame 3 versiones: directa, emocional y provocadora.</code></div>
+  </div>
+</section>
+
+<!-- 17 DEMO 4 MARCA -->
+<section class="slide" data-title="Demo 4 · Marca">
+  <div class="wrap">
+    <div class="kicker orange rv">Demo 4 + Taller · 45 min</div>
+    <h2 class="title rv">Marca e identidad visual instantánea</h2>
+    <div class="split">
+      <div class="panel rv" style="border-color:rgba(255,140,0,.35)"><span class="bar" style="background:var(--orange)"></span><span class="lbl" style="color:var(--orange)">Herramientas</span><h3>ChatGPT + Claude</h3><p>Claude crea la identidad verbal; ChatGPT genera el logo y la pieza visual. En minutos, tu marca de partida.</p><div class="deliver"><span class="dl">Entregable</span><b>Nombre + eslogan + imagen de marca</b></div></div>
+      <div class="rv">
+        <div class="prompt" style="margin-top:0"><div class="prompt-head"><span class="prompt-label">Prompt · Claude</span><button class="copy">Copiar</button></div><code>Para [negocio]: 3 nombres, un eslogan c/u, voz de marca y paleta de 4 colores con hex.</code></div>
+        <div class="prompt"><div class="prompt-head"><span class="prompt-label">Prompt · ChatGPT</span><button class="copy">Copiar</button></div><code>Logo minimalista y moderno para “[nombre]”, dedicado a [actividad]. Fondo transparente, sin texto.</code></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 DEMO 5 CONTENIDO -->
+<section class="slide" data-title="Demo 5 · Contenido">
+  <div class="wrap">
+    <div class="kicker rv">Demo 5 + Taller · 50 min</div>
+    <h2 class="title rv">Un mes de contenido + tu presentación</h2>
+    <div class="split">
+      <div class="panel rv"><span class="bar"></span><span class="lbl">Herramientas</span><h3>Gemini + Claude</h3><p>Gemini arma el calendario de contenido; Claude convierte el negocio en una presentación lista para clientes o inversionistas.</p><div class="deliver"><span class="dl">Entregable</span><b>5 publicaciones + un PPTX base</b></div></div>
+      <div class="rv">
+        <div class="prompt" style="margin-top:0"><div class="prompt-head"><span class="prompt-label">Prompt · Gemini</span><button class="copy">Copiar</button></div><code>Calendario de 12 posts para [negocio] dirigido a [cliente]: fecha, gancho, copy e idea visual. Mezcla educativo, venta y comunidad.</code></div>
+        <div class="prompt"><div class="prompt-head"><span class="prompt-label">Prompt · Claude</span><button class="copy">Copiar</button></div><code>Convierte [negocio] en un PPTX para inversionistas: problema, solución, cliente, ingresos, competencia, por qué ahora.</code></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 DEMO 6 AUTOMATIZA -->
+<section class="slide" data-title="Demo 6 · Automatiza">
+  <div class="wrap">
+    <div class="kicker rv" style="color:#5fd99a"><span></span>Demo 6 + Taller · 50 min</div>
+    <h2 class="title rv">Automatiza y vende sin programar</h2>
+    <div class="split">
+      <div class="panel rv" style="border-color:rgba(46,160,90,.4)"><span class="bar" style="background:#2e8b57"></span><span class="lbl" style="color:#5fd99a">El bloque futuro</span><h3>AI Studio · Antigravity · GLM</h3><p>Configurar una IA sin código, construir una mini-app describiéndola, y armar tu kit de ventas.</p><div class="deliver"><span class="dl">Entregable</span><b>Kit de ventas: guion WhatsApp + respuesta automática</b></div></div>
+      <div class="rv">
+        <div class="card" style="margin-bottom:14px"><span class="bar" style="background:#2e8b57"></span><h3>AI Studio / Antigravity</h3><p>Probar y configurar una IA sin código; crear una automatización en palabras.</p></div>
+        <div class="prompt" style="margin-top:0"><div class="prompt-head"><span class="prompt-label">Prompt · Claude / GLM</span><button class="copy">Copiar</button></div><code>Guion de ventas por WhatsApp para [negocio]: apertura, manejo de objeción de precio y cierre con CTA. Tono colombiano.</code></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 TALLER PITCH -->
+<section class="slide" data-title="Taller · Tu pitch">
+  <div class="wrap">
+    <div class="kicker gold rv">Taller final · 35 min</div>
+    <h2 class="title rv">Construye tu pitch con IA</h2>
+    <p class="lead rv">Cada participante arma un pitch de 60 segundos que integra todo el curso, incluido qué IAs usa su negocio.</p>
+    <div class="chips rv">
+      <span class="chip">Problema</span><span class="chip" style="border-color:rgba(123,47,255,.4);background:rgba(123,47,255,.08)">Solución</span><span class="chip">Cliente ideal</span><span class="chip" style="border-color:rgba(123,47,255,.4);background:rgba(123,47,255,.08)">Qué lo hace distinto</span><span class="chip" style="border-color:rgba(255,140,0,.4);background:rgba(255,140,0,.08)">Qué IAs usa</span>
+    </div>
+    <div class="prompt rv"><div class="prompt-head"><span class="prompt-label">Prompt · Claude / Gemini</span><button class="copy">Copiar</button></div><code>Ayúdame a armar un pitch de 60 segundos para [negocio]: problema, solución, cliente, qué lo hace distinto y qué IAs uso. En primera persona, natural para decir en voz alta.</code></div>
+  </div>
+</section>
+
+<!-- 21 DEMO DAY + MAPA -->
+<section class="slide" data-title="Demo Day + Mapa de ruta">
+  <div class="wrap">
+    <div class="kicker gold rv">Cierre · 30 min</div>
+    <h2 class="title rv">Demo Day + tu Mapa de ruta IA</h2>
+    <div class="split" style="grid-template-columns:1fr 1fr">
+      <div class="panel rv"><span class="bar" style="background:var(--purple)"></span><span class="lbl" style="color:#b18cff">Demo Day</span><h3>60 segundos cada uno</h3><p>Presentaciones relámpago por participante o equipo. Reconocimiento a:</p><p style="margin-top:10px;color:#dbe7f5">• Idea más original<br>• Mejor uso del “equipo de IA”<br>• Mejor pitch</p></div>
+      <div class="panel rv" style="border-color:rgba(255,203,94,.4)"><span class="bar" style="background:var(--gold)"></span><span class="lbl" style="color:var(--gold)">Mapa de ruta · 30 días</span><h3>Tu plan para seguir solo</h3><p style="color:#dbe7f5">• Las 3 herramientas que adoptas primero<br>• La primera automatización de la semana<br>• Un objetivo concreto por semana</p><p style="margin-top:10px;font-style:italic;color:var(--muted)">La IA queda instalada como ventaja competitiva, no como algo que se vio una vez.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 CIERRE -->
+<section class="slide hero" data-title="Cierre">
+  <div class="wrap">
+    <div class="sup rv" style="color:var(--cyan)">Cierre con propósito</div>
+    <h1 class="title rv">El lunes no empiezas de cero.<br>Empiezas con tu <span class="grad">ecosistema</span> funcionando.</h1>
+    <div class="rule rv"></div>
+    <p class="lead rv">Llegaste con una idea. Te vas con un equipo de IA: investigación, marca, contenido, ventas y un pitch. Ese es el regalo.</p>
+    <div class="metaRow rv"><div class="mi">Docente<b>Jorge Hugo Pérez</b></div><div class="mi">Institución<b>Universidad Libre · Cúcuta</b></div></div>
+  </div>
+</section>
+
+</div><!-- /deck -->
+
+<div class="hint" id="hint">Usa ← → o la rueda del mouse · pulsa <b style="color:#fff">M</b> para el índice · <b style="color:#fff">F</b> pantalla completa</div>
+
+<div class="controls">
+  <button id="prev" aria-label="Anterior">‹</button>
+  <div class="counter"><b id="cur">01</b> / <span id="tot">22</span></div>
+  <button id="next" aria-label="Siguiente">›</button>
+  <button id="menu" aria-label="Índice" title="Índice (M)">▦</button>
+  <button id="full" aria-label="Pantalla completa" title="Pantalla completa (F)">⛶</button>
+</div>
+
+<div id="index">
+  <button id="idxClose" aria-label="Cerrar">✕</button>
+  <h4>Índice del curso</h4>
+  <div class="idxGrid" id="idxGrid"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length, i = 0;
+  var curEl = document.getElementById('cur'), totEl = document.getElementById('tot');
+  var prog = document.getElementById('progress'), hint = document.getElementById('hint');
+  totEl.textContent = String(total).padStart(2,'0');
+
+  function show(n, dir){
+    n = Math.max(0, Math.min(total-1, n));
+    if(n===i){ slides[i].classList.add('active'); return; }
+    var old = i; i = n;
+    slides.forEach(function(s,k){
+      s.classList.toggle('active', k===i);
+      s.classList.toggle('prev', k<i);
+    });
+    curEl.textContent = String(i+1).padStart(2,'0');
+    prog.style.width = ((i)/(total-1)*100)+'%';
+  }
+  function next(){ show(i+1); } function prev(){ show(i-1); }
+
+  // init
+  slides[0].classList.add('active');
+  prog.style.width='0%';
+
+  document.getElementById('next').onclick=next;
+  document.getElementById('prev').onclick=prev;
+
+  // keyboard
+  document.addEventListener('keydown', function(e){
+    if(idx.classList.contains('open')){ if(e.key==='Escape'){toggleIdx(false);} return; }
+    switch(e.key){
+      case 'ArrowRight': case ' ': case 'PageDown': e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'PageUp': e.preventDefault(); prev(); break;
+      case 'Home': show(0); break; case 'End': show(total-1); break;
+      case 'm': case 'M': toggleIdx(); break;
+      case 'f': case 'F': toggleFull(); break;
+      case 'Escape': break;
+    }
+    hideHint();
+  });
+
+  // wheel (debounced)
+  var wlock=false;
+  window.addEventListener('wheel', function(e){
+    if(idx.classList.contains('open')) return;
+    if(Math.abs(e.deltaY)<18) return;
+    if(wlock) return; wlock=true;
+    if(e.deltaY>0) next(); else prev();
+    hideHint();
+    setTimeout(function(){wlock=false;}, 620);
+  }, {passive:true});
+
+  // touch swipe
+  var tx=0,ty=0;
+  window.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+  window.addEventListener('touchend',function(e){
+    var dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)){ dx<0?next():prev(); hideHint(); }
+  },{passive:true});
+
+  function hideHint(){ if(hint) hint.classList.add('hide'); }
+  setTimeout(hideHint, 6000);
+
+  // copy buttons
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var code = btn.closest('.prompt').querySelector('code').textContent.trim();
+      var done = function(){ btn.textContent='¡Copiado!'; btn.classList.add('done'); setTimeout(function(){btn.textContent='Copiar';btn.classList.remove('done');},1600); };
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(code).then(done, function(){fallback(code);done();}); }
+      else { fallback(code); done(); }
+    });
+  });
+  function fallback(t){ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); }
+
+  // index overlay
+  var idx=document.getElementById('index'), grid=document.getElementById('idxGrid');
+  slides.forEach(function(s,k){
+    var b=document.createElement('button'); b.className='idxItem';
+    b.innerHTML='<div class="ix">'+String(k+1).padStart(2,'0')+'</div><div class="it">'+(s.getAttribute('data-title')||('Slide '+(k+1)))+'</div>';
+    b.onclick=function(){ show(k); toggleIdx(false); };
+    grid.appendChild(b);
+  });
+  function toggleIdx(force){ var open = (typeof force==='boolean')? force : !idx.classList.contains('open'); idx.classList.toggle('open', open); }
+  document.getElementById('menu').onclick=function(){toggleIdx();};
+  document.getElementById('idxClose').onclick=function(){toggleIdx(false);};
+
+  // fullscreen
+  function toggleFull(){ var d=document.documentElement; if(!document.fullscreenElement){ (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d); } else { (document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document); } }
+  document.getElementById('full').onclick=toggleFull;
+
+  // hash deep-link
+  if(location.hash){ var h=parseInt(location.hash.replace('#',''),10); if(!isNaN(h)) show(h-1); }
+
+  // ---- particle constellation background ----
+  var c=document.getElementById('bg'), x=c.getContext('2d'), W,Hh,pts,raf;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var mouse={x:-999,y:-999};
+  function resize(){ W=c.width=innerWidth; Hh=c.height=innerHeight; build(); }
+  function build(){
+    var density = Math.min(window.innerWidth*window.innerHeight/14000, 120);
+    pts=[]; for(var k=0;k<density;k++){ pts.push({x:Math.random()*W,y:Math.random()*Hh,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.6+.5}); }
+  }
+  function draw(){
+    x.clearRect(0,0,W,Hh);
+    for(var a=0;a<pts.length;a++){
+      var p=pts[a]; p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>Hh)p.vy*=-1;
+      x.beginPath(); x.arc(p.x,p.y,p.r,0,6.283); x.fillStyle='rgba(0,212,255,.55)'; x.fill();
+      for(var b=a+1;b<pts.length;b++){
+        var q=pts[b], dx=p.x-q.x, dy=p.y-q.y, d=dx*dx+dy*dy;
+        if(d<13000){ var o=(1-d/13000)*.5; x.strokeStyle='rgba(123,47,255,'+o*.5+')'; x.lineWidth=.6; x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(q.x,q.y); x.stroke(); }
+      }
+      var mdx=p.x-mouse.x, mdy=p.y-mouse.y, md=mdx*mdx+mdy*mdy;
+      if(md<20000){ var mo=(1-md/20000)*.6; x.strokeStyle='rgba(0,212,255,'+mo+')'; x.lineWidth=.7; x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(mouse.x,mouse.y); x.stroke(); }
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  window.addEventListener('mousemove',function(e){mouse.x=e.clientX;mouse.y=e.clientY;});
+  window.addEventListener('mouseout',function(){mouse.x=-999;mouse.y=-999;});
+  window.addEventListener('resize', resize);
+  resize();
+  if(reduce){ // static single frame
+    x.clearRect(0,0,W,Hh); for(var s2=0;s2<pts.length;s2++){var p=pts[s2];x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fillStyle='rgba(0,212,255,.4)';x.fill();}
+  } else { draw(); }
+})();
+</script>
+</body>
+</html>
